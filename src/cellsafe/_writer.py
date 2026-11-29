@@ -144,6 +144,9 @@ class Writer:
             self._stream.write(bom)
         if sep_hint:
             self._stream.write(f"sep={delimiter}{self.lineterminator}")
+        # Without our own hint line the first row is the first line of the
+        # file, and a first cell such as "sep=;" would be taken for a hint.
+        self._guard_first_line = not sep_hint
         self._csv = csv.writer(
             self._stream,
             delimiter=delimiter,
@@ -190,11 +193,59 @@ class Writer:
                     row=self.rows,
                 )
             )
+        writer = self._csv
         if self._csv_quoted is not None and any(
             isinstance(cell, str) and ("\r" in cell or "\n" in cell) for cell in cells
         ):
-            return self._csv_quoted.writerow(cells)
-        return self._csv.writerow(cells)
+            writer = self._csv_quoted
+        if (
+            self.rows == 1
+            and self._guard_first_line
+            and cells
+            and isinstance(cells[0], str)
+            and _io.looks_like_sep_directive(cells[0])
+        ):
+            return self._write_guarded_first_row(cells, writer)
+        return writer.writerow(cells)
+
+    def _write_guarded_first_row(self, cells: list[object], writer: object) -> int:
+        """Write the first row with its first cell quoted.
+
+        A file whose first line starts with ``sep=`` is read as a separator
+        directive by Excel and by :func:`reader`, which would drop the row.
+        Quoting the cell makes the line start with the quote character; the
+        cell value itself is not changed, so every reader that follows the
+        CSV quoting rules gets the original text back.
+        """
+        first = str(cells[0])
+        dialect = self._csv.dialect
+        if dialect.quoting == csv.QUOTE_NONE:
+            raise csv.Error(
+                f"the first cell {first!r} would be read as a 'sep=' line and "
+                "must be quoted, but quoting is QUOTE_NONE"
+            )
+        if "sep-directive" not in self.policy.ignore:
+            self.findings.append(
+                Finding(
+                    kind="sep-directive",
+                    message="first cell of the file starts with 'sep=', which would be "
+                    "read as a separator line",
+                    row=1,
+                    column=1,
+                    value=first,
+                    action="cell quoted so the line does not start with sep=",
+                )
+            )
+        buffer = io.StringIO(newline="")
+        csv.writer(buffer, dialect, quoting=csv.QUOTE_ALL).writerow([first])
+        head = buffer.getvalue()[: -len(dialect.lineterminator)]
+        if len(cells) == 1:
+            line = head + dialect.lineterminator
+            self._stream.write(line)
+            return len(line)
+        self._stream.write(head + dialect.delimiter)
+        rest = writer.writerow(cells[1:])  # type: ignore[attr-defined]
+        return len(head) + 1 + (rest if isinstance(rest, int) else 0)
 
     def writerows(self, rows: Iterable[Iterable[object]]) -> None:
         for row in rows:

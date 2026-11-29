@@ -110,6 +110,21 @@ def audit(
     if len(terminators) > 1:
         detail = ", ".join(f"{n} {kind}" for kind, n in sorted(terminators.items()))
         out.append(Finding("mixed-line-endings", f"records end in different ways: {detail}"))
+    if (
+        hinted is None
+        and "sep-directive" not in pol.ignore
+        and _io.looks_like_sep_directive(text)
+    ):
+        out.append(
+            Finding(
+                "sep-directive",
+                "the first line starts with 'sep=' but is read here as data; a "
+                "spreadsheet may take it for a separator line and drop it",
+                1,
+                1,
+                rows[0][0] if rows and rows[0] else None,
+            )
+        )
 
     # -- header --------------------------------------------------------------
     if header and rows:

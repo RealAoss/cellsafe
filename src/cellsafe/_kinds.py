@@ -191,6 +191,26 @@ _ALL = [
         merge records on such files.""",
     ),
     _k(
+        "sep-directive",
+        "file",
+        "File starts with 'sep=' data that could be read as a separator line.",
+        """Excel reads a first line of the form sep=; as an instruction naming
+        the separator, not as data (a widely reported Excel convention; it is
+        not part of the CSV format), and cellsafe's own reader and audit do
+        the same with a first line that is exactly sep= plus one character.
+        So a data value such as 'sep=;' in the first cell of the first row
+        would vanish and could change how the rest of the file is split.
+        The writer quotes such a first cell, whatever the policy, so the line
+        starts with a quote character instead; the value is not changed and
+        reads back unchanged.  The check ignores letter case and leading
+        spaces, and is skipped when the writer adds its own sep= line
+        (sep_hint=True), because the data then starts on the second line.
+        audit reports a first line that starts with 'sep=' but is not a
+        plain sep= line it accepts as a hint, such as 'SEP=;' or 'sep=;,x'.
+        Whether Excel treats every such variant as a directive, and whether it
+        ignores a quoted first cell, was not verified.""",
+    ),
+    _k(
         "ragged-row",
         "file",
         "Row has a different number of cells than the first row.",

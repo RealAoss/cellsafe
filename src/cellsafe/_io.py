@@ -88,6 +88,17 @@ def split_sep_hint(text: str) -> tuple[str | None, str]:
     return m.group(1), text[m.end():]
 
 
+# Broader than _SEP_HINT on purpose: any first line that begins with "sep="
+# in any letter case, after spaces or tabs, may be taken for a separator
+# directive by a spreadsheet, so the writer quotes such a first cell.
+_SEP_DIRECTIVE = re.compile(r"[ \t]*sep=", re.IGNORECASE)
+
+
+def looks_like_sep_directive(text: str) -> bool:
+    """True if *text*, at the start of a file, could be read as a ``sep=`` line."""
+    return _SEP_DIRECTIVE.match(text) is not None
+
+
 _CANDIDATES = (",", ";", "\t", "|")
 
 

@@ -268,12 +268,34 @@ sep=;
 ```
 
 **Checks.** `audit` reports `ragged-row`, `empty-header`,
-`duplicate-header` and `mixed-line-endings`.
+`duplicate-header`, `mixed-line-endings` and `sep-directive` (below).
 
 ```pycon
 >>> report = cellsafe.audit("id,name,name\n1,x\n")
 >>> [(f.kind, f.cell or f"row {f.row}") for f in report.findings]
 [('duplicate-header', 'C1'), ('ragged-row', 'row 2')]
+
+```
+
+**Data that looks like a `sep=` line** (`sep-directive`). Excel and
+`cellsafe.reader` take a first line such as `sep=;` for the separator hint,
+not for data, so a first cell holding that text would vanish. When the
+writer does not add its own hint line, it quotes a first cell that starts
+with `sep=` (in any letter case, after spaces), under every policy, and
+reports it. The value is unchanged and reads back as it was written. Cells
+in later rows or columns are left alone. `audit` reports a first line that
+starts with `sep=` but is not a hint line it accepts (such as `SEP=;` or
+`Sep=x,y`).
+
+```pycon
+>>> rows = [["sep=;"], ["a;b"]]
+>>> data = cellsafe.dumpb(rows)
+>>> data
+b'\xef\xbb\xbf"sep=;"\r\na;b\r\n'
+>>> list(cellsafe.reader(data)) == rows
+True
+>>> [(f.kind, f.cell, f.value) for f in cellsafe.audit("Sep=x,y\n1,2\n").findings]
+[('sep-directive', 'A1', 'Sep=x')]
 
 ```
 
@@ -534,6 +556,9 @@ setting-dependent, and not verified here):
   the user has switched conversions off, make some of the data-damage kinds
   moot.
 - That Excel ignores the byte order mark when a `sep=` line is present.
+- Which variants of a first line starting with `sep=` (letter case, spaces,
+  more than one character after `=`) Excel takes for a hint, and that it
+  does not take a quoted first cell such as `"sep=;"` for one.
 - That a tab-separated UTF-16 file with a `.csv` extension opens in columns
   in every Excel version.
 - That a leading tab or zero-width space keeps a cell as text in all three

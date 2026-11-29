@@ -14,7 +14,7 @@ The rules encode documented spreadsheet behaviour.  They were not verified
 against a running Excel, LibreOffice or Google Sheets; see the README.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from ._audit import audit
 from ._detect import Risk

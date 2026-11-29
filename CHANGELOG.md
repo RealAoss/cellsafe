@@ -4,6 +4,31 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 0.1.1 - 2026-11-29
+
+### Fixed
+
+- A first cell that looks like a `sep=` hint line (`sep=;`, `sep=,`,
+  `SEP=` plus a tab, in any letter case, with or without leading spaces) was
+  written unquoted, so the first line of the file began with `sep=`.
+  `cellsafe.reader` then took that line for a separator hint: the row was
+  dropped and the rest of the file was split on the wrong delimiter (with
+  `encoding="utf-16"`, `[["sep=,"]]` read back as `[]`). Excel reads a first
+  line of this form as a separator directive as well (a widely reported
+  Excel convention, not verified here). The writer now quotes such a first
+  cell under every policy, so the line starts with the quote character; the
+  value is unchanged and reads back as written. Cells in later rows or
+  columns, and files where the writer adds its own hint (`sep_hint=True`),
+  are written as before. With `quoting=csv.QUOTE_NONE` such a first cell
+  raises `csv.Error` instead of being written in a form that loses it.
+
+### Added
+
+- Risk kind `sep-directive` (file level): reported by the writer when it
+  quotes such a cell, and by `audit` for a first line that starts with
+  `sep=` but is not a hint line cellsafe accepts (such as `SEP=;`).
+  Documented in the README and in `cellsafe explain sep-directive`.
+
 ## 0.1.0 - 2026-11-24
 
 First release.
