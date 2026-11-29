@@ -222,7 +222,7 @@ cost:
 >>> cellsafe.sanitize("00123", policy="tab")
 '\t00123'
 >>> cellsafe.sanitize("00123", policy="zero-width")
-'​00123'
+'\u200b00123'
 >>> cellsafe.sanitize("00123")
 '00123'
 
@@ -302,9 +302,9 @@ Two things it does handle:
 ['non-ascii-digits']
 >>> cellsafe.sanitize("١٢٣", digits="ascii")
 '123'
->>> [risk.kind for risk in cellsafe.risks("abc‮def")]
+>>> [risk.kind for risk in cellsafe.risks("abc\u202edef")]
 ['bidi-control']
->>> cellsafe.sanitize("abc‮def", bidi="strip")
+>>> cellsafe.sanitize("abc\u202edef", bidi="strip")
 'abcdef'
 
 ```
