@@ -1,5 +1,7 @@
 # cellsafe
 
+[![PyPI](https://img.shields.io/pypi/v/cellsafe)](https://pypi.org/project/cellsafe/) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/cellsafe/) [![CI](https://github.com/RealAoss/cellsafe/actions/workflows/ci.yml/badge.svg)](https://github.com/RealAoss/cellsafe/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Write and check CSV files so that spreadsheet programs (Excel, LibreOffice
 Calc, Google Sheets) open them without damaging or misusing the data.
 
