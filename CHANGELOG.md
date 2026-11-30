@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 0.1.2 - 2026-11-30
+
+Published on PyPI: `pip install cellsafe`. No code changes; this release adds the
+workflow that builds the package and uploads it from GitHub releases.
+
 ## 0.1.1 - 2026-11-29
 
 ### Fixed

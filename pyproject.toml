@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cellsafe"
-version = "0.1.1"
+version = "0.1.2"
 description = "Write and check CSV files so that spreadsheet programs open them without damaging or misusing the data."
 readme = "README.md"
 requires-python = ">=3.10"
