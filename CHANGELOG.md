@@ -11,7 +11,7 @@ Bug fixes.
 - The CLI writes UTF-8. On Windows, redirected output used the ANSI code
   page, so `cellsafe audit --format json > out.json` could hold cp1252 bytes
   or backslash escapes, neither of which is valid JSON, and text output showed
-  Hebrew or Arabic as `ש...`.
+  Hebrew or Arabic as backslash escapes.
 - A first cell that starts with U+FEFF is quoted when the file gets no byte
   order mark of its own (`plain` and `sheets` targets). Reading the file back
   took that character for the file's BOM and dropped it. This happens when the
