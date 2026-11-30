@@ -31,11 +31,11 @@ cellsafe does not write `.xlsx`.
 
 ## Install
 
-cellsafe is not on PyPI. Install it from the repository:
+```
+pip install cellsafe
+```
 
-```
-pip install git+https://github.com/RealAoss/cellsafe
-```
+The latest development version: `pip install git+https://github.com/RealAoss/cellsafe`.
 
 ## Quick start
 

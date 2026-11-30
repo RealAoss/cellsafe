@@ -33,7 +33,7 @@ class ReadmeTests(unittest.TestCase):
     def test_readme_is_honest_about_testing(self):
         text = README.read_text(encoding="utf-8")
         self.assertIn("not tested", text.lower())
-        self.assertNotIn("pip install cellsafe", text)
+        self.assertIn("pip install cellsafe", text)   # published on PyPI since 0.1.2
 
     def test_versions_agree(self):
         pyproject = (_path.ROOT / "pyproject.toml").read_text(encoding="utf-8")
