@@ -214,7 +214,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is not None:
             try:
-                reconfigure(errors="backslashreplace")
+                # UTF-8 so that redirected output (`audit --format json >
+                # out.json`) is valid UTF-8 JSON on Windows too.
+                reconfigure(encoding="utf-8", errors="backslashreplace")
             except (ValueError, OSError):
                 pass
     args = build_parser().parse_args(argv)

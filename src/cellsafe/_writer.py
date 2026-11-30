@@ -140,6 +140,7 @@ class Writer:
             self._stream = file  # type: ignore[assignment]
             self.encoding = None
             bom = ""
+        self._bom_written = bool(bom)
         if bom:
             self._stream.write(bom)
         if sep_hint:
@@ -203,7 +204,11 @@ class Writer:
             and self._guard_first_line
             and cells
             and isinstance(cells[0], str)
-            and _io.looks_like_sep_directive(cells[0])
+            and (_io.looks_like_sep_directive(cells[0])
+                 # Without a byte order mark of our own, a U+FEFF at the very
+                 # start of the data would be read back as the file's BOM and
+                 # dropped. Quoting keeps it inside the cell.
+                 or (cells[0].startswith("﻿") and not self._bom_written))
         ):
             return self._write_guarded_first_row(cells, writer)
         return writer.writerow(cells)
@@ -219,12 +224,14 @@ class Writer:
         """
         first = str(cells[0])
         dialect = self._csv.dialect
+        is_sep = _io.looks_like_sep_directive(first)
         if dialect.quoting == csv.QUOTE_NONE:
+            what = "a 'sep=' line" if is_sep else "a byte order mark and dropped"
             raise csv.Error(
-                f"the first cell {first!r} would be read as a 'sep=' line and "
+                f"the first cell {first!r} would be read as {what} and "
                 "must be quoted, but quoting is QUOTE_NONE"
             )
-        if "sep-directive" not in self.policy.ignore:
+        if is_sep and "sep-directive" not in self.policy.ignore:
             self.findings.append(
                 Finding(
                     kind="sep-directive",

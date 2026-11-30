@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 0.1.3 - 2026-11-30
+
+Bug fixes.
+
+- The CLI writes UTF-8. On Windows, redirected output used the ANSI code
+  page, so `cellsafe audit --format json > out.json` could hold cp1252 bytes
+  or backslash escapes, neither of which is valid JSON, and text output showed
+  Hebrew or Arabic as `ש...`.
+- A first cell that starts with U+FEFF is quoted when the file gets no byte
+  order mark of its own (`plain` and `sheets` targets). Reading the file back
+  took that character for the file's BOM and dropped it. This happens when the
+  source was read with `utf-8` instead of `utf-8-sig`.
+- Package metadata lists Python 3.10 to 3.14; CI tests all five.
+
 ## 0.1.2 - 2026-11-30
 
 Published on PyPI: `pip install cellsafe`. No code changes; this release adds the

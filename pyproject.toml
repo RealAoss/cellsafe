@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cellsafe"
-version = "0.1.2"
+version = "0.1.3"
 description = "Write and check CSV files so that spreadsheet programs open them without damaging or misusing the data."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,6 +30,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/RealAoss/cellsafe"
+Source = "https://github.com/RealAoss/cellsafe"
 Issues = "https://github.com/RealAoss/cellsafe/issues"
 Changelog = "https://github.com/RealAoss/cellsafe/blob/main/CHANGELOG.md"
 

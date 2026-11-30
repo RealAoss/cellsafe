@@ -266,6 +266,30 @@ class ModuleEntryPointTests(CliTestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn(b"bidi-control", result.stdout)
 
+    def test_redirected_json_is_utf8_whatever_the_console_encoding(self):
+        # With a cp1252 stream (Windows, redirected) the JSON held cp1252
+        # bytes or backslash escapes that are not valid JSON.
+        path = self.file("h.csv", "name,note\r\n=שלום,=café \U0001F600\r\n".encode("utf-8"))
+        env = dict(os.environ, PYTHONPATH=str(_path.SRC), PYTHONIOENCODING="cp1252")
+        result = subprocess.run(
+            [sys.executable, "-m", "cellsafe", "audit", str(path), "--format", "json"],
+            capture_output=True, env=env, timeout=120,
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        text = json.dumps(json.loads(result.stdout.decode("utf-8")), ensure_ascii=False)
+        self.assertIn("שלום", text)
+        self.assertIn("\U0001F600", text)
+
+
+class FirstCellTests(unittest.TestCase):
+    def test_leading_feff_in_data_survives_without_a_bom(self):
+        bom = "﻿"
+        for target in ("plain", "sheets", "excel"):
+            with self.subTest(target=target):
+                data = cellsafe.dumpb([[bom + "id", "x"], ["1", "2"]], target=target)
+                rows = list(cellsafe.reader(data, target=target))
+                self.assertEqual(rows[0][0], bom + "id")
+
 
 if __name__ == "__main__":
     unittest.main()
